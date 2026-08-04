@@ -1,0 +1,220 @@
+.wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #1e2533;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(59, 130, 246, 0.12), transparent 50%),
+    #050608;
+}
+
+.hud {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+  font-size: 12px;
+  color: #9aa8c0;
+}
+
+.measureHud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+  font-size: 12px;
+  color: #9aa8c0;
+}
+
+/* 右上角横向工具条：测量组（左）+ 设置组（右） */
+.topbar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* 顶部居中：实时方向角度 + 八方位描述 */
+.compassHud {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 6px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 237, 247, 0.22);
+  background: rgba(11, 14, 20, 0.6);
+  backdrop-filter: blur(8px);
+  color: #e8edf7;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.toolGroup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.iconBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 237, 247, 0.28);
+  background: rgba(11, 14, 20, 0.45);
+  color: #e8edf7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.iconBtn:hover {
+  background: rgba(11, 14, 20, 0.65);
+  border-color: rgba(147, 197, 253, 0.55);
+  transform: scale(1.04);
+}
+
+.iconBtnActive {
+  border-color: rgba(52, 211, 153, 0.7);
+  color: #34d399;
+}
+
+.popPanel {
+  /* 绝对定位：面板浮于按钮下方，不挤占 topbar 布局，避免其它按钮被推出位置 */
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 220px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 237, 247, 0.18);
+  background: rgba(11, 14, 20, 0.82);
+  backdrop-filter: blur(10px);
+  color: #e8edf7;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.popTitle {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.modeRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.modeBtn {
+  padding: 6px 0;
+  border-radius: 6px;
+  border: 1px solid rgba(232, 237, 247, 0.18);
+  background: rgba(232, 237, 247, 0.04);
+  color: #e8edf7;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.modeBtn:hover {
+  background: rgba(232, 237, 247, 0.1);
+  border-color: rgba(147, 197, 253, 0.45);
+}
+
+.modeBtnActive {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.7);
+  color: #93c5fd;
+}
+
+.popHint {
+  font-size: 11px;
+  color: #9aa8c0;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.clearBtn {
+  width: 100%;
+  padding: 6px 0;
+  border-radius: 6px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.clearBtn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.settingsBlock {
+  margin-bottom: 10px;
+}
+
+.settingsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.settingsValue {
+  color: #9aa8c0;
+  font-variant-numeric: tabular-nums;
+}
+
+.settingsSlider {
+  width: 100%;
+  accent-color: #3b82f6;
+}
+
+.measure {
+  color: #34d399;
+  font-weight: 600;
+}
+
+.measureProgress {
+  color: #93c5fd;
+}
+
+.markerLabel {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(11, 14, 20, 0.88);
+  border: 1px solid;
+  color: #e8edf7;
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}

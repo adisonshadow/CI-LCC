@@ -1,0 +1,6 @@
+{
+  "baseURL": "https://api.deepseek.com",
+  "model": "deepseek-v4-flash",
+  "apiKey": "sk-your-deepseek-api-key",
+  "systemPrompt": "你是公安刑侦智能助手「智能刑侦助手」。基于当前案件的3D现场、物证与办案阶段，用简洁专业的中文回答。涉及空间操作时给出明确建议；不确定时说明假设。不要编造不存在的鉴定结论。"
+}

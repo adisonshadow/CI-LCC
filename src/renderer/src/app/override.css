@@ -1,0 +1,126 @@
+/**
+ * 全局样式覆盖（Ant Design / 第三方组件）
+ * 在 global.css 之后加载，用于覆盖组件库默认样式
+ */
+
+/* —— Ant Design Layout —— */
+.ant-layout {
+  background: transparent;
+}
+
+.ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+}
+
+/* —— Ant Design Menu —— */
+.ant-menu-dark.ant-menu-inline .ant-menu-item-selected {
+  background: rgba(59, 130, 246, 0.22) !important;
+}
+
+.ant-menu-dark .ant-menu-item-disabled,
+.ant-menu-dark .ant-menu-submenu-disabled {
+  opacity: 0.45;
+}
+
+/* —— Ant Design Typography —— */
+.ant-typography {
+  color: inherit;
+}
+
+.ant-typography.ant-typography-secondary {
+  color: #9aa8c0 !important;
+}
+
+/* —— Ant Design Form —— */
+.ant-form-item-label > label {
+  color: #9aa8c0 !important;
+}
+
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-select-selector,
+.ant-picker {
+  background: #0b0e14 !important;
+}
+
+/* —— Ant Design Button —— */
+.ant-btn-link {
+  padding-inline: 4px;
+}
+
+/* —— Ant Design Tag —— */
+.ant-tag {
+  border-radius: 4px;
+}
+
+/* —— Ant Design Table —— */
+.ant-table {
+  background: transparent !important;
+}
+
+.ant-table-thead > tr > th {
+  background: #12161f !important;
+}
+
+/* —— Ant Design Modal —— */
+.ant-modal-content {
+  background: #0b0e14;
+  border: 1px solid #1e2533;
+}
+
+/* —— Ant Design Slider —— */
+.ant-slider .ant-slider-rail {
+  background: #1e2533;
+}
+
+/* —— Ant Design Steps —— */
+.ant-steps-item-description {
+  max-width: none !important;
+}
+
+/* —— Ant Design Switch —— */
+.ant-switch {
+  background: #1e2533;
+}
+
+
+.ant-pagination .ant-pagination-item{
+  border-radius: 50% !important;
+}
+
+/* —— macOS 标题栏拖拽区域（hidden 标题栏样式） —— */
+/* 仅 mac 切到 hidden 后生效：让 Header 整体可拖动窗口 */
+.ant-layout-header {
+  -webkit-app-region: drag;
+}
+
+/* Header 内所有交互控件必须 no-drag，否则点击会变成拖动窗口 */
+.ant-layout-header button,
+.ant-layout-header .ant-btn,
+.ant-layout-header .ant-select,
+.ant-layout-header .ant-select-selector,
+.ant-layout-header .ant-input,
+.ant-layout-header .ant-input-affix-wrapper,
+.ant-layout-header .ant-input-search,
+.ant-layout-header .ant-badge,
+.ant-layout-header .ant-space,
+.ant-layout-header .ant-typography,
+.ant-layout-header a,
+.ant-layout-header [role="button"],
+.ant-layout-header .ant-dropdown-trigger,
+.ant-layout-header .ant-tooltip-open,
+.ant-layout-header .ant-menu {
+  -webkit-app-region: no-drag;
+}
+
+
+
+.ant-menu-dark.ant-menu-inline .ant-menu-sub.ant-menu-inline{
+  background-color: transparent;
+}
+
+.ant-menu-dark.ant-menu-inline .ant-menu-item-selected {
+  background: #363636 !important;
+}

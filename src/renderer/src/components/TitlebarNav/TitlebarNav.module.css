@@ -1,0 +1,48 @@
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* 默认：Header 位于 Sider 右侧（内部页面），红黄绿在 Sider 上方而非此处，用正常 margin */
+  margin-left: 5px;
+  /* 按钮为可交互区域，必须 no-drag，否则点击会变成拖动窗口 */
+  -webkit-app-region: no-drag;
+}
+
+/* 工作台 Header：紧贴窗口左缘，需为红黄绿按钮让位
+   （红黄绿起点 x=16、宽约 52px 止于 x≈68；Header 左 padding 16px，故 ≥52px 避开） */
+.wrapAtEdge {
+  margin-left: 56px;
+}
+
+.navBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #e8edf7;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.navBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.navBtn:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.navBtn:disabled {
+  color: #4a5366;
+  cursor: not-allowed;
+  opacity: 0.5;
+}

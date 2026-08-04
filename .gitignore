@@ -1,0 +1,12 @@
+node_modules
+dist
+out
+release
+.DS_Store
+*.log
+config/ai.config.json
+.idea
+.vscode
+public
+src/renderer/src/assets/models
+src/renderer/src/assets/textures

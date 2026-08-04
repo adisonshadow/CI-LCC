@@ -1,0 +1,261 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 64px - 32px);
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  margin-bottom: 12px;
+  min-height: 32px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  /* 100vh - header - title区 - 60 */
+  height: calc(100vh - 64px - 40px - 60px);
+}
+
+.sceneCard {
+  padding: 0 !important;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.statusBar {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid #1e2533;
+  font-size: 12px;
+  color: #9aa8c0;
+  flex-shrink: 0;
+}
+
+.sceneBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sceneBody > :first-child {
+  flex: 1;
+  min-height: 0;
+  height: 100% !important;
+}
+
+.panel {
+  width: 280px;
+  max-width: 280px;
+  min-width: 280px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel > :global(.ant-typography) {
+  flex-shrink: 0;
+}
+
+.panelTabs {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ===== 现场面板 · 扫描记录 List（自定义 ul/li，非 antd List）===== */
+.recordList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recordItem {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  line-height: 1.45;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.recordItem:hover {
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.recordItemActive {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.45);
+}
+
+.recordTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recordIndex {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1e2533;
+  color: #9aa8c0;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.recordItemActive .recordIndex {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.recordName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #e8edf7;
+}
+
+.recordSize {
+  flex-shrink: 0;
+  color: #9aa8c0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.recordMeta {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #9aa8c0;
+  font-size: 12px;
+}
+
+.scanOpRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scanOpRow + .scanOpRow {
+  margin-top: 8px;
+}
+
+.scanStatusText {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #3b82f6;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.scanDots {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.scanDots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #3b82f6;
+  opacity: 0.4;
+  animation: scanDot 1s infinite ease-in-out;
+}
+
+.scanDots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.scanDots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes scanDot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ===== 标记 Tab · 照片墙 ===== */
+.wallTitle {
+  margin-top: 12px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #1e2533;
+  font-size: 12px;
+  color: #9aa8c0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wall :global(.ant-upload.ant-upload-select) {
+  background: #0b0e14;
+  border-color: #1e2533;
+}
+
+.wall :global(.ant-upload-list-item-container) {
+  width: 64px;
+  height: 64px;
+}
+
+.wall :global(.ant-upload-list-item) {
+  padding: 4px;
+  border-radius: 6px;
+}
+
+.wall :global(.ant-upload-list-item-thumbnail) {
+  border-radius: 4px;
+}

@@ -1,0 +1,268 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 64px - 32px);
+  min-height: 560px;
+}
+
+.header {
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.geoHint {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.sceneShell {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  height: auto !important;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #1e2533;
+  background: #050608;
+}
+
+.sidePanel {
+  flex-shrink: 0;
+  width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: rgba(11, 14, 20, 0.96);
+  border-color: #1e2533;
+  transition: width 0.2s ease;
+  z-index: 2;
+}
+
+.sidePanel.left {
+  border-right-width: 0;
+  border-right-style: solid;
+}
+
+.sidePanel.right {
+  border-left-width: 0;
+  border-left-style: solid;
+}
+
+.sidePanel.open {
+  width: 240px;
+}
+
+.sidePanel.left.open {
+  border-right-width: 1px;
+}
+
+.sidePanel.right.open {
+  border-left-width: 1px;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid #1e2533;
+  flex-shrink: 0;
+  min-width: 220px;
+}
+
+.panelBody {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  min-width: 220px;
+}
+
+.evidenceGroup {
+  margin-bottom: 12px;
+}
+
+.evidenceList {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.evidenceItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 8px;
+  margin: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  line-height: 1.4;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.evidenceItem:hover {
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.evidenceItemSelected {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.45);
+}
+
+.evidenceItemSelected .evidenceName {
+  color: #e8edf7;
+}
+
+.evidenceItemSelected .evidenceCode {
+  color: #93c5fd;
+}
+
+.evidenceName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evidenceCode {
+  flex-shrink: 0;
+  color: #9aa8c0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.canvasWrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+/* 仅约束 ThreeScene 根节点，避免命中 bottomBar */
+.canvasWrap > :first-child {
+  border: none !important;
+  border-radius: 0 !important;
+  height: 100% !important;
+}
+
+.bottomBar {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  height: auto;
+  border-radius: 8px;
+  background: rgba(11, 14, 20, 0.92);
+  border: 1px solid #1e2533;
+  z-index: 3;
+  white-space: nowrap;
+}
+
+.edgeToggle {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 32px;
+  height: 64px;
+  border: 1px solid #1e2533;
+  background: rgba(11, 14, 20, 0.94);
+  color: #e8edf7;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.edgeToggle:hover {
+  background: #152238;
+  color: #3b82f6;
+}
+
+.edgeLeft {
+  left: 0;
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+}
+
+.edgeRight {
+  right: 0;
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+}
+
+/* ===== 物证明细 · 概要 ===== */
+.summary {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #1e2533;
+}
+
+.summaryTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* ===== 物证明细 · 照片墙 ===== */
+.wallTitle {
+  margin-top: 12px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #1e2533;
+  font-size: 12px;
+  color: #9aa8c0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wall :global(.ant-upload.ant-upload-select) {
+  background: #0b0e14;
+  border-color: #1e2533;
+}
+
+.wall :global(.ant-upload-list-item-container) {
+  width: 64px;
+  height: 64px;
+}
+
+.wall :global(.ant-upload-list-item) {
+  padding: 4px;
+  border-radius: 6px;
+}
+
+.wall :global(.ant-upload-list-item-thumbnail) {
+  border-radius: 4px;
+}

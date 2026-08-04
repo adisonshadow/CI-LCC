@@ -1,0 +1,81 @@
+{
+  "name": "ai-3d-criminal-demo",
+  "version": "1.0.0",
+  "description": "公安刑侦智能数字孪生现场 Demo",
+  "main": "./out/main/index.js",
+  "author": "demo",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron-vite dev --watch",
+    "dev:web": "electron-vite dev --rendererOnly",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "pack": "npm run build && electron-builder --dir",
+    "dist:mac": "npm run build && electron-builder --mac --arm64",
+    "convert:model": "splat-transform \"public/lcc2-result/夏涛P1.lcc2\" \"public/models/office-tmp.ply\" && node scripts/ply-to-splat.mjs public/models/office-tmp.ply public/models/office.splat && rm -f public/models/office-tmp.ply"
+  },
+  "dependencies": {
+    "@ant-design/charts": "^2.6.5",
+    "@ant-design/icons": "^6.0.0",
+    "@ant-design/x": "^2.1.1",
+    "@ant-design/x-markdown": "^2.1.1",
+    "@ant-design/x-sdk": "^2.1.1",
+    "@react-three/drei": "^10.0.6",
+    "@react-three/fiber": "^9.1.2",
+    "@tonybfox/threejs-tools": "^1.0.8",
+    "antd": "^6.0.0",
+    "dayjs": "^1.11.13",
+    "lucide-react": "^1.28.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.5.0",
+    "three": "^0.175.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@playcanvas/splat-transform": "^3.2.0",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@types/three": "^0.175.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^35.1.2",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^5.0.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.3"
+  },
+  "build": {
+    "appId": "com.demo.ai3d.criminal",
+    "productName": "智慧现场",
+    "description": "公安刑侦智慧数字现场",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "config/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "config",
+        "to": "config"
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    }
+  }
+}
