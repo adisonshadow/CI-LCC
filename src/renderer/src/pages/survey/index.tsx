@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Button,
   Divider,
@@ -23,9 +23,10 @@ import type { UploadFile } from 'antd'
 import { ThreeScene } from '@/components/ThreeScene'
 import { SegmentedTabs } from '@/components/SegmentedTabs'
 import { useSceneStore } from '@/stores/sceneStore'
+import { useEvidenceStore } from '@/stores/evidenceStore'
 import { useCaseContext } from '@/hooks/useCaseContext'
 import { useEvidenceImages } from '@/hooks/useEvidenceImages'
-import type { Evidence, EvidenceType } from '@/types'
+import type { Evidence, EvidenceType, MarkerViewPose } from '@/types'
 import styles from './survey.module.css'
 
 type ScanStatus =
@@ -79,8 +80,11 @@ function createRecord(index: number, operator: string): ScanRecord {
 }
 
 export default function SurveyPage(): React.JSX.Element {
-  const { current, sceneEvidences } = useCaseContext()
+  const { current, scene, sceneEvidences } = useCaseContext()
   const operator = current?.officer ?? '—'
+  const addEvidence = useEvidenceStore((s) => s.addEvidence)
+  const removeEvidence = useEvidenceStore((s) => s.removeEvidence)
+  const updateEvidence = useEvidenceStore((s) => s.updateEvidence)
 
   // ===== 现场 Tab：扫描记录 =====
   const [records, setRecords] = useState<ScanRecord[]>(() => [createRecord(1, operator)])
@@ -141,24 +145,22 @@ export default function SurveyPage(): React.JSX.Element {
     runAutoPipeline(id)
   }
 
-  // ===== 标记 Tab =====
-  const [markerRows, setMarkerRows] = useState<Evidence[]>(sceneEvidences)
-  const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(
-    sceneEvidences[0]?.id ?? null
-  )
+  // ===== 标记 Tab：物证列表直接来自全局 evidenceStore（经 useCaseContext） =====
+  const markerRows = sceneEvidences
+  const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null)
   const [markerModalOpen, setMarkerModalOpen] = useState(false)
   const [markerForm] = Form.useForm<{ type: EvidenceType; name: string }>()
-  // 新建标记弹窗中上传的图片：保留原始 File，确定后统一写入 IndexedDB
   const [uploadFiles, setUploadFiles] = useState<UploadFile[]>([])
 
   const setHighlightIds = useSceneStore((s) => s.setHighlightIds)
+
+  const [panelTabKey, setPanelTabKey] = useState<string>('scene')
 
   const selectedMarker = useMemo(
     () => markerRows.find((m) => m.id === selectedMarkerId) ?? null,
     [markerRows, selectedMarkerId]
   )
 
-  // 物证图片：与「数字现场总览」共享同一份 IndexedDB 数据，刷新后不丢失
   const evidenceImages = useEvidenceImages(selectedMarker?.id)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewImage, setPreviewImage] = useState('')
@@ -166,6 +168,92 @@ export default function SurveyPage(): React.JSX.Element {
   const handleMarkerRowClick = (row: Evidence): void => {
     setSelectedMarkerId(row.id)
     setHighlightIds([row.id])
+  }
+
+  /** 清除：去掉该标记在场景中的位置，保留列表项，便于重新点击标注 */
+  const handleClearMarker = useCallback(
+    (e: React.MouseEvent): void => {
+      e.preventDefault()
+      e.stopPropagation()
+      if (!selectedMarkerId) {
+        message.warning('请先选中标记点')
+        return
+      }
+      if (selectedMarker?.hasPosition === false) {
+        message.info('当前位置已清除，请在场景中点击重新标注')
+        return
+      }
+      updateEvidence(selectedMarkerId, { hasPosition: false, viewPose: undefined })
+      setHighlightIds([])
+      message.success('已清除位置，请在场景中点击重新标注')
+    },
+    [selectedMarkerId, selectedMarker?.hasPosition, updateEvidence, setHighlightIds]
+  )
+
+  /** 删除：从全局物证库移除整个标记点 */
+  const handleDeleteMarker = useCallback(
+    (e: React.MouseEvent): void => {
+      e.preventDefault()
+      e.stopPropagation()
+      if (!selectedMarkerId) {
+        message.warning('请先选中标记点')
+        return
+      }
+      const id = selectedMarkerId
+      const name = selectedMarker?.name ?? id
+      Modal.confirm({
+        title: '确认删除标记点？',
+        content: `将永久删除「${name}」及其照片，其他页面也会同步更新。`,
+        okText: '删除',
+        okType: 'danger',
+        cancelText: '取消',
+        onOk: async () => {
+          await removeEvidence(id)
+          setSelectedMarkerId((cur) => (cur === id ? null : cur))
+          setHighlightIds([])
+          message.success('已删除标记点')
+        }
+      })
+    },
+    [selectedMarkerId, selectedMarker?.name, removeEvidence, setHighlightIds]
+  )
+
+  /** 场景空白处点击：若当前选中项待重标则更新位置+视角，否则新建标记 */
+  const handlePlaceMarker = (payload: {
+    pos: { x: number; y: number; z: number }
+    view: MarkerViewPose
+  }): void => {
+    const { pos, view } = payload
+    if (selectedMarkerId && selectedMarker?.hasPosition === false) {
+      updateEvidence(selectedMarkerId, { position: pos, hasPosition: true, viewPose: view })
+      setHighlightIds([selectedMarkerId])
+      message.success('已重新标注位置')
+      return
+    }
+    const index = markerRows.length + 1
+    const newMarker: Evidence = {
+      id: `mk-${Date.now()}`,
+      caseId: current?.id ?? '',
+      sceneId: scene?.id ?? '',
+      name: `标记点 ${index}`,
+      code: `M-${Math.floor(Math.random() * 9000 + 1000)}`,
+      type: '遗留物品',
+      status: '已提取',
+      position: { x: pos.x, y: pos.y, z: pos.z },
+      hasPosition: true,
+      viewPose: view,
+      extractor: operator,
+      extractTime: new Date().toLocaleString('zh-CN'),
+      area: '',
+      chain: [],
+      multiSource: [],
+      visibleInEpochs: [],
+      images: []
+    }
+    addEvidence(newMarker)
+    setSelectedMarkerId(newMarker.id)
+    setHighlightIds([newMarker.id])
+    message.success('已添加标记点')
   }
 
   const handleWallPreview = async (file: UploadFile): Promise<void> => {
@@ -176,6 +264,12 @@ export default function SurveyPage(): React.JSX.Element {
   const markerColumns: ColumnsType<Evidence> = useMemo(
     () => [
       {
+        title: '序号',
+        width: 48,
+        align: 'center',
+        render: (_: unknown, __: Evidence, index: number) => index + 1
+      },
+      {
         title: '类型',
         dataIndex: 'type',
         width: 64
@@ -184,7 +278,16 @@ export default function SurveyPage(): React.JSX.Element {
         title: '名称',
         dataIndex: 'name',
         ellipsis: true,
-        render: (name: string) => <span title={name}>{name}</span>
+        render: (name: string, row: Evidence) => (
+          <span title={name}>
+            {row.hasPosition === false ? (
+              <Tag style={{ marginInlineEnd: 4 }} color="warning">
+                待标注
+              </Tag>
+            ) : null}
+            {name}
+          </span>
+        )
       }
     ],
     []
@@ -195,12 +298,13 @@ export default function SurveyPage(): React.JSX.Element {
     const newMarker: Evidence = {
       id: `mk-${Date.now()}`,
       caseId: current?.id ?? '',
-      sceneId: '',
+      sceneId: scene?.id ?? '',
       name: values.name,
       code: `M-${Math.floor(Math.random() * 9000 + 1000)}`,
       type: values.type,
       status: '已提取',
       position: { x: 0, y: 0, z: 0 },
+      hasPosition: false,
       extractor: operator,
       extractTime: new Date().toLocaleString('zh-CN'),
       area: '',
@@ -209,18 +313,17 @@ export default function SurveyPage(): React.JSX.Element {
       visibleInEpochs: [],
       images: []
     }
-    // 把弹窗里上传的图片持久化到 IndexedDB（以新标记 id 为 key）
     const rawFiles = uploadFiles
       .map((f) => f.originFileObj as File | undefined)
       .filter((f): f is File => Boolean(f))
-    setMarkerRows((prev) => [newMarker, ...prev])
+    addEvidence(newMarker)
     setMarkerModalOpen(false)
     markerForm.resetFields()
     setUploadFiles([])
-    // 先写入再切换选中：hook 切换到新标记时会从 IndexedDB 加载，先写后选可避免空墙竞态
     await evidenceImages.persistFiles(newMarker.id, rawFiles)
     setSelectedMarkerId(newMarker.id)
-    message.success('已新增标记点')
+    setHighlightIds([newMarker.id])
+    message.success('已新增标记点，请在场景中点击标注位置')
   }
 
   // ===== 现场 Tab 操作区渲染 =====
@@ -363,16 +466,9 @@ export default function SurveyPage(): React.JSX.Element {
               dataSource={markerRows}
               columns={markerColumns}
               scroll={{ y: 200 }}
-              rowSelection={{
-                type: 'radio',
-                selectedRowKeys: selectedMarkerId ? [selectedMarkerId] : [],
-                hideSelectAll: true,
-                onChange: (keys) => {
-                  const id = keys[0] as string | undefined
-                  const row = markerRows.find((m) => m.id === id)
-                  if (row) handleMarkerRowClick(row)
-                }
-              }}
+              rowClassName={(row) =>
+                row.id === selectedMarkerId ? 'ant-table-row-selected' : ''
+              }
               onRow={(row) => ({
                 onClick: () => handleMarkerRowClick(row),
                 style: { cursor: 'pointer' }
@@ -380,7 +476,23 @@ export default function SurveyPage(): React.JSX.Element {
             />
 
             <div className={styles.wallTitle}>
-              {selectedMarker ? `${selectedMarker.type} · ${selectedMarker.name}` : '未选中标记点'}
+              <span className={styles.wallTitleText}>
+                {selectedMarker
+                  ? selectedMarker.hasPosition === false
+                    ? `${selectedMarker.name}（请点击场景重新标注）`
+                    : selectedMarker.name
+                  : '未选中标记点'}
+              </span>
+              {selectedMarker && (
+                <span className={styles.wallTitleActions}>
+                  <Button size="small" onClick={handleClearMarker}>
+                    清除
+                  </Button>
+                  <Button size="small" danger onClick={handleDeleteMarker}>
+                    删除
+                  </Button>
+                </span>
+              )}
             </div>
             <Upload
               listType="picture-card"
@@ -426,10 +538,19 @@ export default function SurveyPage(): React.JSX.Element {
       evidenceImages.files,
       evidenceImages.addImage,
       evidenceImages.removeImage,
+      handleClearMarker,
+      handleDeleteMarker,
       previewOpen,
       previewImage
     ]
   )
+
+  // 选中项若已被删除，清空本地选中态
+  useEffect(() => {
+    if (selectedMarkerId && !markerRows.some((m) => m.id === selectedMarkerId)) {
+      setSelectedMarkerId(null)
+    }
+  }, [markerRows, selectedMarkerId])
 
   return (
     <div className={styles.page}>
@@ -451,7 +572,13 @@ export default function SurveyPage(): React.JSX.Element {
                 markers={markerRows}
                 showBlindZones
                 height="100%"
+                modelType={scene?.modelType}
+                modelSrc={scene?.modelType === 'lcc-scan' ? scene?.lccSrc : scene?.modelSrc}
+                selectedMarkerId={selectedMarkerId}
+                placeMarkerEnabled={panelTabKey === 'mark'}
+                onPlaceMarker={handlePlaceMarker}
                 onMarkerClick={(id) => {
+                  setSelectedMarkerId(id)
                   setHighlightIds([id])
                   if (aiAssist) setConfirmOpen(true)
                 }}
@@ -460,7 +587,12 @@ export default function SurveyPage(): React.JSX.Element {
           </div>
 
           <div className={`page-card ${styles.panel}`}>
-            <SegmentedTabs className={styles.panelTabs} items={tabItems} defaultActiveKey="scene" />
+            <SegmentedTabs
+              className={styles.panelTabs}
+              items={tabItems}
+              activeKey={panelTabKey}
+              onChange={setPanelTabKey}
+            />
           </div>
         </div>
 

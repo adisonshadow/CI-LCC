@@ -6,6 +6,7 @@ import DashboardPage from '@/pages/dashboard'
 import SurveyPage from '@/pages/survey'
 import Scene3dPage from '@/pages/scene-3d'
 import MaterialsPage from '@/pages/materials'
+import HumanMachineRecordPage from '@/pages/human-machine-record'
 import DeductionPage from '@/pages/deduction'
 import SeriesPage from '@/pages/series'
 import ConsultPage from '@/pages/consult'
@@ -13,6 +14,8 @@ import PresentationPage from '@/pages/presentation'
 import CompliancePage from '@/pages/compliance'
 import TimelineTracePage from '@/pages/timeline-trace'
 import ForgeryPage from '@/pages/forgery'
+import SplatViewerPage from '@/pages/splat-viewer'
+import ThreejsPlayerPage from '@/pages/threejs-player'
 
 const Router = window.electron ? HashRouter : BrowserRouter
 
@@ -24,10 +27,14 @@ export function AppRouter(): React.JSX.Element {
           <Route path="/" element={<DashboardPage />} />
         </Route>
 
+        <Route path="/splat-viewer" element={<SplatViewerPage />} />
+        <Route path="/threejs-player" element={<ThreejsPlayerPage />} />
+
         <Route element={<RequireCase />}>
           <Route element={<AppLayout />}>
             <Route path="/survey" element={<SurveyPage />} />
             <Route path="/materials" element={<MaterialsPage />} />
+            <Route path="/human-machine-record" element={<HumanMachineRecordPage />} />
             <Route path="/evidence" element={<Navigate to="/materials" replace />} />
             <Route path="/compliance" element={<CompliancePage />} />
             <Route path="/scene-3d" element={<Scene3dPage />} />

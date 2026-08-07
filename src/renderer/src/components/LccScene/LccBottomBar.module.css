@@ -1,0 +1,17 @@
+.bottomBar {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  height: auto;
+  border-radius: 8px;
+  background: rgba(11, 14, 20, 0.92);
+  border: 1px solid #1e2533;
+  z-index: 12;
+  white-space: nowrap;
+  pointer-events: auto;
+}

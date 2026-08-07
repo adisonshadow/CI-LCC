@@ -14,6 +14,8 @@ export default function TrainingPage(): React.JSX.Element {
   const derivedCaseId = training.standardEvidenceIds[0]?.match(/^(c\d+)/)?.[1] ?? 'c1'
   const markers = useMemo(() => getEvidencesByCase(derivedCaseId), [derivedCaseId])
   const setHighlightIds = useSceneStore((s) => s.setHighlightIds)
+  const highlightIds = useSceneStore((s) => s.highlightIds)
+  const selectedMarkerId = highlightIds[highlightIds.length - 1] ?? null
   const score = scoreTraining(marked, pathLabels, training)
 
   const list = trainingCases.filter((t) => category === '全部' || t.category === category)
@@ -77,6 +79,7 @@ export default function TrainingPage(): React.JSX.Element {
           <ThreeScene
             markers={markers}
             height={420}
+            selectedMarkerId={selectedMarkerId}
             onMarkerClick={(id) => {
               setMarked((m) => (m.includes(id) ? m : [...m, id]))
               setHighlightIds([id])

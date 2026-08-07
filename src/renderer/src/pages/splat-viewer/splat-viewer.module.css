@@ -1,0 +1,71 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: #0b0e14;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #1e2533;
+  background: #0f131c;
+  color: #e8edf7;
+}
+
+.barTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e8edf7;
+}
+
+.barHint {
+  font-size: 12px;
+  color: #9aa8c0;
+}
+
+.frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: none;
+  background: #000;
+}
+
+/* 播放器配置面板 */
+.cfgPanel {
+  width: 280px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.cfgSection {
+  font-size: 12px;
+  font-weight: 600;
+  color: #93c5fd;
+  margin: 10px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.cfgSection:first-child {
+  margin-top: 0;
+}
+
+.cfgRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.cfgLabel {
+  font-size: 12px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}

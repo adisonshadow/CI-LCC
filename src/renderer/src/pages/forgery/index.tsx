@@ -44,7 +44,7 @@ export default function ForgeryPage(): React.JSX.Element {
     <div>
       <Space style={{ marginBottom: 12 }} wrap>
         <h1 className="page-title" style={{ margin: 0 }}>
-          智能识别伪证 · {current?.code}
+          智能识别伪证
         </h1>
         <Button
           onClick={async () => {

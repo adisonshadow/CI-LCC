@@ -114,6 +114,7 @@ export default function EvidencePage(): React.JSX.Element {
             compact
             markers={evidences}
             height={480}
+            selectedMarkerId={selectedId ?? null}
             onMarkerClick={selectEvidence}
           />
         </div>

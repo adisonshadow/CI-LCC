@@ -1,0 +1,63 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: #0b0e14;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #1e2533;
+  background: #0f131c;
+  color: #e8edf7;
+}
+
+.barTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e8edf7;
+}
+
+.barHint {
+  font-size: 12px;
+  color: #9aa8c0;
+}
+
+.canvas {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: #000;
+}
+
+.canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.overlayCard {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(2, 3, 8, 0.78);
+  color: #7dd3fc;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+  border: 1px solid rgba(125, 211, 252, 0.4);
+}

@@ -17,8 +17,9 @@ import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
 import { evidenceColors } from '@/app/theme'
+import { LccScene, LccBottomBar, type LccMode, type LccSceneHandle } from '@/components/LccScene'
 import { useSceneStore, type CameraMode, type MeasureMode, type PickInfo, type ViewApi } from '@/stores/sceneStore'
-import type { Evidence, Vec3, DeductionNode, SceneModelType } from '@/types'
+import type { Evidence, SceneModelType, Vec3, DeductionNode, MarkerViewPose } from '@/types'
 import xbotUrl from '@/assets/models/Xbot.glb?url'
 import chairUrl from '@/assets/models/SheenChair.glb?url'
 import barnLampUrl from '@/assets/models/AnisotropyBarnLamp.glb?url'
@@ -116,6 +117,8 @@ export interface ThreeSceneProps {
   walkPath?: DeductionNode[]
   /** 路径播放中：驱动人体模型 walk 动画 */
   walkPlaying?: boolean
+  /** LCC：显示 Xbot 模拟人（时空回溯） */
+  walkCharacter?: boolean
   compact?: boolean
   onMarkerClick?: (id: string) => void
   className?: string
@@ -123,6 +126,22 @@ export interface ThreeSceneProps {
   modelType?: SceneModelType
   /** splat-scan 模式下 .splat 文件的运行时 URL */
   modelSrc?: string
+  /** lcc-scan 模式下当前选中的物证 id（外部联动，透传给 LccScene） */
+  selectedMarkerId?: string | null
+  /** lcc-scan 模式：LccScene 控制句柄（底部栏按钮调用） */
+  lccRef?: React.Ref<LccSceneHandle>
+  /** lcc-scan 模式：模式变化通知（底部栏按钮高亮） */
+  onLccModeChange?: (mode: LccMode) => void
+  /* 该注释不允许删除 — 涂抹标注暂时停用
+  paintMarkerId?: string | null
+  */
+  /** lcc-scan 模式：点击空白处打点新建标记 */
+  placeMarkerEnabled?: boolean
+  /** lcc-scan 模式：打点成功回调（落点 + 视角） */
+  onPlaceMarker?: (payload: {
+    pos: { x: number; y: number; z: number }
+    view: MarkerViewPose
+  }) => void
 }
 
 /** 房间尺寸：宽12 深10 高3，中心约 (0, 1.5, 0) */
@@ -1197,14 +1216,16 @@ function SceneInner({
           <meshStandardMaterial color="#EF4444" transparent opacity={0.35} />
         </mesh>
       )}
-      {(markers ?? []).map((m) => (
-        <Marker
-          key={m.id}
-          evidence={m}
-          highlighted={highlightIds.includes(m.id)}
-          onClick={onMarkerClick}
-        />
-      ))}
+      {(markers ?? [])
+        .filter((m) => m.hasPosition !== false)
+        .map((m) => (
+          <Marker
+            key={m.id}
+            evidence={m}
+            highlighted={highlightIds.includes(m.id)}
+            onClick={onMarkerClick}
+          />
+        ))}
       {pathPoints.length > 1 && (
         <Line points={pathPoints} color="#38BDF8" lineWidth={2} dashed dashScale={2} />
       )}
@@ -1253,6 +1274,7 @@ function SceneInner({
 export function ThreeScene(props: ThreeSceneProps): React.JSX.Element {
   const height = props.height ?? (props.compact ? 280 : '100%')
   const isSplat = props.modelType === 'splat-scan'
+  const isLcc = props.modelType === 'lcc-scan'
   const measureResult = useSceneStore((s) => s.measureResult)
   const measureMode = useSceneStore((s) => s.measureMode)
   const measurePoints = useSceneStore((s) => s.measurePoints)
@@ -1275,6 +1297,20 @@ export function ThreeScene(props: ThreeSceneProps): React.JSX.Element {
   const viewOpen = openTool === 'view'
   const [facing, setFacing] = useState<string>('')
   const [pickMode, setPickMode] = useState(false)
+  // LCC 底部栏：内部句柄 + 模式（父组件仍可通过 lccRef / onLccModeChange 联动）
+  const lccChromeRef = useRef<HTMLDivElement>(null)
+  const internalLccRef = useRef<LccSceneHandle>(null)
+  const [lccMode, setLccMode] = useState<LccMode>('orbit')
+  const assignLccRef = useCallback(
+    (handle: LccSceneHandle | null) => {
+      internalLccRef.current = handle
+      const outer = props.lccRef
+      if (!outer) return
+      if (typeof outer === 'function') outer(handle)
+      else (outer as React.MutableRefObject<LccSceneHandle | null>).current = handle
+    },
+    [props.lccRef]
+  )
   const [pickInfo, setPickInfo] = useState<PickInfo | null>(null)
 
   // 拾取模式：点击画布读取 mesh 信息
@@ -1301,6 +1337,44 @@ export function ThreeScene(props: ThreeSceneProps): React.JSX.Element {
       ] as const,
     []
   )
+
+  // LCC 官方 Web SDK 场景：Cesium 渲染引擎接管画布；顶部工具在 LccScene 内，底部栏统一挂载于此
+  if (isLcc) {
+    return (
+      <div
+        className={`${styles.wrap} ${props.className ?? ''}`}
+        style={{ height }}
+        data-lcc-chrome
+        ref={lccChromeRef}
+      >
+        <LccScene
+          src={props.modelSrc ?? ''}
+          markers={props.markers}
+          selectedMarkerId={props.selectedMarkerId}
+          onMarkerClick={props.onMarkerClick}
+          height="100%"
+          ref={assignLccRef}
+          onModeChange={(mode) => {
+            setLccMode(mode)
+            props.onLccModeChange?.(mode)
+          }}
+          /* 该注释不允许删除 — 涂抹标注暂时停用
+          paintMarkerId={props.paintMarkerId}
+          */
+          placeMarkerEnabled={props.placeMarkerEnabled}
+          onPlaceMarker={props.onPlaceMarker}
+          walkPath={props.walkPath}
+          walkPlaying={props.walkPlaying}
+          walkCharacter={props.walkCharacter}
+        />
+        <LccBottomBar
+          lccRef={internalLccRef}
+          mode={lccMode}
+          fullscreenTargetRef={lccChromeRef}
+        />
+      </div>
+    )
+  }
 
   return (
     <div className={`${styles.wrap} ${props.className ?? ''}`} style={{ height }}>

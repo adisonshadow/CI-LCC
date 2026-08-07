@@ -4,7 +4,8 @@ import { message } from 'antd'
 import {
   addImage,
   getImagesByEvidence,
-  removeImage as idbRemoveImage
+  removeImage as idbRemoveImage,
+  removeImagesByEvidence
 } from '@/utils/evidenceImageStore'
 
 /**
@@ -27,6 +28,8 @@ export interface UseEvidenceImagesResult {
   removeImage: (uid: string) => Promise<void>
   /** 把任意 File[]（例如新建标记弹窗里上传的）批量持久化到指定物证 */
   persistFiles: (evidenceId: string, files: File[]) => Promise<void>
+  /** 清空当前物证下的全部图片（UI + IndexedDB） */
+  clearAll: () => Promise<void>
 }
 
 export function useEvidenceImages(evidenceId: string | null | undefined): UseEvidenceImagesResult {
@@ -124,11 +127,23 @@ export function useEvidenceImages(evidenceId: string | null | undefined): UseEvi
     await Promise.all(rawFiles.map((f) => addImage(id, f)))
   }, [])
 
+  const clearAllCb = useCallback(async (): Promise<void> => {
+    if (!evidenceId) return
+    releaseUrls()
+    setFiles([])
+    try {
+      await removeImagesByEvidence(evidenceId)
+    } catch {
+      // 忽略清理失败
+    }
+  }, [evidenceId, releaseUrls])
+
   return {
     files,
     loading,
     addImage: addImageCb,
     removeImage: removeImageCb,
-    persistFiles: persistFilesCb
+    persistFiles: persistFilesCb,
+    clearAll: clearAllCb
   }
 }

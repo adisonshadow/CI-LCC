@@ -13,6 +13,7 @@ import {
   message
 } from 'antd'
 import { ThreeScene } from '@/components/ThreeScene'
+import { SceneWorkbench } from '@/components/SceneWorkbench'
 import { streamAssistantReply } from '@/services/ai/chatService'
 import { resolveEvidenceImages } from '@/mocks/evidenceImages'
 import { getDigitalMaterialsByCase } from '@/mocks/data'
@@ -20,7 +21,7 @@ import { useSceneStore } from '@/stores/sceneStore'
 import { useCaseContext } from '@/hooks/useCaseContext'
 import type { DigitalMaterial, DigitalMaterialKind, Evidence } from '@/types'
 
-const KIND_ORDER: DigitalMaterialKind[] = ['证言录音', '监控视频', '文件', '通讯', '物证']
+const KIND_ORDER: DigitalMaterialKind[] = ['物证', '证言录音', '监控视频', '文件', '通讯']
 const KIND_COLOR: Record<DigitalMaterialKind, string> = {
   证言录音: 'purple',
   监控视频: 'blue',
@@ -117,40 +118,50 @@ export default function MaterialsPage(): React.JSX.Element {
   }
 
   return (
-    <div>
-      <Space style={{ marginBottom: 12 }} wrap>
-        <h1 className="page-title" style={{ margin: 0 }}>
-          多源数字材料 · {current?.code} · {materials.length} 项
-          {scene && (
-            <Typography.Text type="secondary" style={{ fontSize: 13, marginLeft: 8, fontWeight: 400 }}>
-              当前现场：{scene.name} · {scene.locationDetail}
-            </Typography.Text>
-          )}
-        </h1>
-        <Button onClick={() => message.success('已新增材料（Mock）')}>新增材料</Button>
-        <Button onClick={() => message.success('已导出材料台账（Mock）')}>批量导出</Button>
-        <Button
-          type="primary"
-          onClick={async () => {
-            setDoc('生成中…')
-            await streamAssistantReply({
-              userText: '请生成多源数字材料说明摘要，校验证据链完整性',
-              caseId,
-              pathname: '/materials',
-              onChunk: setDoc,
-              onDone: (full) => {
-                setDoc(full)
-                message.success('材料说明已生成')
-              }
-            })
-          }}
-        >
-          生成材料说明
-        </Button>
-      </Space>
-      <div className="split-3">
-        <div className="page-card">
-          <Typography.Title level={5}>材料分类树</Typography.Title>
+    <SceneWorkbench
+      header={
+        <>
+          <h1 className="page-title" style={{ margin: 0, flex: 1, minWidth: 0 }}>
+            多源数字材料 · {materials.length} 项
+            {/* {scene && (
+              <Typography.Text
+                type="secondary"
+                style={{ fontSize: 13, marginLeft: 8, fontWeight: 400 }}
+              >
+                当前现场：{scene.name} · {scene.locationDetail}
+              </Typography.Text>
+            )} */}
+          </h1>
+          <Space wrap>
+            <Button onClick={() => message.success('已新增材料（Mock）')}>新增材料</Button>
+            <Button onClick={() => message.success('已导出材料台账（Mock）')}>批量导出</Button>
+            <Button
+              type="primary"
+              onClick={async () => {
+                setDoc('生成中…')
+                await streamAssistantReply({
+                  userText: '请生成多源数字材料说明摘要，校验证据链完整性',
+                  caseId,
+                  pathname: '/materials',
+                  onChunk: setDoc,
+                  onDone: (full) => {
+                    setDoc(full)
+                    message.success('材料说明已生成')
+                  }
+                })
+              }}
+            >
+              生成材料说明
+            </Button>
+            <Button onClick={() => navigate('/human-machine-record')}>人机记录</Button>
+          </Space>
+        </>
+      }
+      left={{
+        title: '材料分类树',
+        width: 280,
+        openTitle: '展开材料分类',
+        children: (
           <Tree
             treeData={treeData}
             defaultExpandAll
@@ -160,37 +171,31 @@ export default function MaterialsPage(): React.JSX.Element {
               if (materials.some((m) => m.id === k)) selectMaterial(k)
             }}
           />
-        </div>
-        <div className="page-card" style={{ padding: 0 }}>
-          <div style={{ padding: '8px 12px', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography.Text>空间挂载分布</Typography.Text>
-            <Button size="small" type="link" onClick={() => navigate('/scene-3d')}>
-              放大查看
-            </Button>
-          </div>
-          <ThreeScene
-            compact
-            markers={markers}
-            height={480}
-            onMarkerClick={(id) => {
-              const byEvidence = materials.find((m) => m.evidenceId === id)
-              selectMaterial(byEvidence?.id ?? id)
-            }}
-          />
-        </div>
-        <div className="page-card">
-          {selected ? (
-            <MaterialDetail
-              selected={selected}
-              selectedImages={selectedImages}
-              doc={doc}
-            />
-          ) : (
-            <Empty description="暂无材料" />
-          )}
-        </div>
-      </div>
-    </div>
+        )
+      }}
+      right={{
+        title: '材料详情',
+        width: 320,
+        openTitle: '展开材料详情',
+        children: selected ? (
+          <MaterialDetail selected={selected} selectedImages={selectedImages} doc={doc} />
+        ) : (
+          <Empty description="暂无材料" />
+        )
+      }}
+    >
+      <ThreeScene
+        markers={markers}
+        height="100%"
+        modelType={scene?.modelType}
+        modelSrc={scene?.modelType === 'lcc-scan' ? scene?.lccSrc : scene?.modelSrc}
+        selectedMarkerId={selected?.evidenceId ?? selected?.id ?? null}
+        onMarkerClick={(id) => {
+          const byEvidence = materials.find((m) => m.evidenceId === id)
+          selectMaterial(byEvidence?.id ?? id)
+        }}
+      />
+    </SceneWorkbench>
   )
 }
 
@@ -205,7 +210,7 @@ function MaterialDetail({
 }): React.JSX.Element {
   return (
     <>
-      <Typography.Title level={5}>
+      <Typography.Title level={5} style={{ marginTop: 0 }}>
         <Tag color={KIND_COLOR[selected.kind]}>{selected.kind}</Tag>
         {selected.title}
       </Typography.Title>

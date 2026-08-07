@@ -64,6 +64,8 @@ export function WorkbenchLayout(): React.JSX.Element {
               items: [
                 { key: 'profile', label: '个人信息' },
                 { key: 'settings', label: '系统设置' },
+                { key: 'splat-viewer', label: '3D 模型查看器', onClick: () => navigate('/splat-viewer') },
+                { key: 'threejs-player', label: 'threejs-player（LCC Three.js）', onClick: () => navigate('/threejs-player') },
                 { type: 'divider' },
                 { key: 'logout', label: '退出登录' }
               ]

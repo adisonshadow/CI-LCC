@@ -19,7 +19,7 @@ import styles from './deduction.module.css'
 
 export default function DeductionPage(): React.JSX.Element {
   const navigate = useNavigate()
-  const { caseId, current, sceneEvidences, deductionPath } = useCaseContext()
+  const { caseId, current, scene, sceneEvidences, deductionPath } = useCaseContext()
   const markers = sceneEvidences
   const { walkProgress, setWalkProgress, setBallistics, ballistics } = useSceneStore()
   const [playing, setPlaying] = useState(false)
@@ -52,7 +52,7 @@ export default function DeductionPage(): React.JSX.Element {
     <div className={styles.page}>
       <div className={styles.header}>
         <h1 className={styles.title}>
-          案情推演 · {current?.code} · 物证 {markers.length} · {current?.stage}
+          案情推演
         </h1>
         <div className={styles.playback}>
           <Button type="primary" size="small" onClick={() => setPlaying(true)}>
@@ -81,7 +81,14 @@ export default function DeductionPage(): React.JSX.Element {
 
       <div className={styles.main}>
         <div className={`page-card ${styles.sceneCard}`}>
-          <ThreeScene markers={markers} walkPath={deductionPath} walkPlaying={playing} height="100%" />
+          <ThreeScene
+            markers={markers}
+            walkPath={deductionPath}
+            walkPlaying={playing}
+            height="100%"
+            modelType={scene?.modelType}
+            modelSrc={scene?.modelType === 'lcc-scan' ? scene?.lccSrc : scene?.modelSrc}
+          />
         </div>
 
         <div className={`page-card ${styles.panel}`}>

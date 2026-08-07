@@ -230,15 +230,31 @@
 
 /* ===== 标记 Tab · 照片墙 ===== */
 .wallTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-top: 12px;
   margin-bottom: 8px;
   padding-bottom: 6px;
   border-bottom: 1px solid #1e2533;
   font-size: 12px;
   color: #9aa8c0;
+  min-height: 28px;
+}
+
+.wallTitleText {
+  flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.wallTitleActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .wall :global(.ant-upload.ant-upload-select) {

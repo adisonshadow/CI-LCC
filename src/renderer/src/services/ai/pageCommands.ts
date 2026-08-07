@@ -166,7 +166,7 @@ export function getCommandsForPath(pathname: string): PageCommand[] {
         patterns: [/痕迹.*还原/, /时空.*回溯/, /重新还原/],
         run: () => {
           const msg =
-            '已按脚印、血迹及其他痕迹重建时空序列：北窗翻入→客厅翻动→中心接触→逃离（本地演示）'
+            '已按脚印、遗留物、撬锁痕重建时空序列：侧门进入→工位翻动→走廊足迹→财务室撬锁→东窗接触（本地演示）'
           useSceneStore.getState().pushLocalAiLine(msg)
           return msg
         }

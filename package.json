@@ -20,6 +20,7 @@
     "@ant-design/x": "^2.1.1",
     "@ant-design/x-markdown": "^2.1.1",
     "@ant-design/x-sdk": "^2.1.1",
+    "@playcanvas/supersplat-viewer": "^1.28.0",
     "@react-three/drei": "^10.0.6",
     "@react-three/fiber": "^9.1.2",
     "@tonybfox/threejs-tools": "^1.0.8",

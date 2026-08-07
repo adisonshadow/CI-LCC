@@ -16,13 +16,16 @@ export default function DashboardPage(): React.JSX.Element {
   const { stageFilter, search, setStageFilter, enterCase } = useCaseStore()
 
   const filtered = useMemo(() => {
-    return cases.filter((c) => {
-      const stageOk = stageFilter === '全部' || c.stage === stageFilter
-      const q = search.trim()
-      const searchOk =
-        !q || c.code.includes(q) || c.name.includes(q) || c.district.includes(q)
-      return stageOk && searchOk
-    })
+    return cases
+      .filter((c) => {
+        const stageOk = stageFilter === '全部' || c.stage === stageFilter
+        const q = search.trim()
+        const searchOk =
+          !q || c.code.includes(q) || c.name.includes(q) || c.district.includes(q)
+        return stageOk && searchOk
+      })
+      // 立案时间降序（desc）：最新案件排最前
+      .sort((a, b) => b.filedAt.localeCompare(a.filedAt))
   }, [stageFilter, search])
 
   const openCase = (id: string, sceneId?: string, path = '/scene-3d'): void => {
@@ -45,17 +48,17 @@ export default function DashboardPage(): React.JSX.Element {
           <div className="delta">环比 +2</div>
         </div>
         <div className="kpi">
-          <div className="label">今日新增</div>
+          <div className="label">在办采证完成</div>
           <div className="value">{todayNew}</div>
           <div className="delta">环比 +1</div>
         </div>
         <div className="kpi">
-          <div className="label">破案率</div>
+          <div className="label">空闲采证资源</div>
           <div className="value">{rate}%</div>
           <div className="delta">环比 +3%</div>
         </div>
         <div className="kpi">
-          <div className="label">超期预警</div>
+          <div className="label">送检超期预警</div>
           <div className="value" style={{ color: '#F59E0B' }}>
             {overdue}
           </div>

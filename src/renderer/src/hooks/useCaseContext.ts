@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
 import { useCaseStore } from '@/stores/caseStore'
+import { useEvidenceStore } from '@/stores/evidenceStore'
 import {
   getCaseById,
   getDeductionPath,
-  getEvidencesByCase,
-  getEvidencesByScene,
   getSceneById,
   getScenesByCase
 } from '@/mocks/data'
@@ -14,6 +13,7 @@ export function useCaseContext() {
   const currentCaseId = useCaseStore((s) => s.currentCaseId)!
   const currentSceneId = useCaseStore((s) => s.currentSceneId)
   const setCurrentSceneId = useCaseStore((s) => s.setCurrentSceneId)
+  const evidences = useEvidenceStore((s) => s.evidences)
 
   const current = getCaseById(currentCaseId)
   const scenes = useMemo(() => getScenesByCase(currentCaseId), [currentCaseId])
@@ -23,10 +23,13 @@ export function useCaseContext() {
     scenes[0]
 
   const sceneEvidences = useMemo(
-    () => (scene ? getEvidencesByScene(scene.id) : []),
-    [scene]
+    () => (scene ? evidences.filter((e) => e.sceneId === scene.id) : []),
+    [evidences, scene]
   )
-  const caseEvidences = useMemo(() => getEvidencesByCase(currentCaseId), [currentCaseId])
+  const caseEvidences = useMemo(
+    () => evidences.filter((e) => e.caseId === currentCaseId),
+    [evidences, currentCaseId]
+  )
   const deductionPath = useMemo(
     () => getDeductionPath(currentCaseId, scene?.id),
     [currentCaseId, scene?.id]

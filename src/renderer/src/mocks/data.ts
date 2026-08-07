@@ -9,7 +9,8 @@ import type {
   PresentationNode,
   DigitalMaterial,
   ForgeryCaseSummary,
-  TraceTimelineNode
+  TraceTimelineNode,
+  HumanMachineRecord
 } from '@/types'
 
 /** 20 个案件；seriesGroup 'A' 共享同一作案手法供串并演示 */
@@ -418,6 +419,25 @@ export const cases: CrimeCase[] = [
     },
     riskCount: 1,
     qualityScore: 80
+  },
+  {
+    id: 'c22',
+    code: 'E2026-0804',
+    name: '临港产业园办公楼盗窃案',
+    type: '入室盗窃',
+    district: '临港分局',
+    officer: '夏涛',
+    stage: '勘查中',
+    filedAt: '2026-08-04',
+    summary: '临港产业园办公楼 3 层办公区失窃，现场已用 PortalCam 实景扫描，经 LCC 官方 Web SDK 直载渲染（.lcc2 不转换）。',
+    features: {
+      entryPreference: '侧门进入',
+      routePattern: '走廊→工位区→财务室',
+      damageMethod: '撬锁',
+      targetPreference: '笔记本'
+    },
+    riskCount: 1,
+    qualityScore: 82
   }
 ]
 
@@ -806,6 +826,48 @@ export const scenes: CrimeScene[] = [
       { id: 'd3', time: '00:15', label: '遗体发现点', position: { x: 3, y: 0.2, z: -1 } },
       { id: 'd4', time: '00:22', label: '窗台勘察', position: { x: 4, y: 0.2, z: 2 } }
     ]
+  },
+  {
+    id: 'c22-s1',
+    caseId: 'c22',
+    name: '产业园3层办公区',
+    role: '中心现场',
+    address: '本市临港区海港大道1188号临港产业园',
+    locationDetail: '3层办公区（PortalCam 实景扫描 · LCC 直载）',
+    gps: { lat: 30.920300, lng: 121.630800, altitude: 12 },
+    geoTags: ['办公楼', '实景扫描', 'LCC'],
+    modelType: 'lcc-scan',
+    lccSrc: '/lcc2-result/夏涛P1.lcc2',
+    // 坐标取自 .lcc2 root 包围盒（min[-10.1,-12.7,-3.15] max[22.8,7.4,4.28]）本地空间，
+    // 经 LccScene 以场景 gps 为锚点（eastNorthUp）换算到 Cesium 世界坐标
+    deductionPath: [
+      { id: 'd1', time: '00:00', label: '侧门入口', position: { x: 0.7094, y: -2.433, z: 0.3453 } },
+      { id: 'd2', time: '00:05', label: '工位烟头', position: { x: -3.1262, y: -0.3439, z: -0.1626 } },
+      { id: 'd3', time: '00:09', label: '工位旁遗留', position: { x: 0.7829, y: 0.2033, z: -0.5279 } },
+      { id: 'd4', time: '00:14', label: '走廊足迹', position: { x: -3.098, y: 1.1794, z: -0.2739 } },
+      { id: 'd5', time: '00:20', label: '财务室门', position: { x: -1.5367, y: 2.3467, z: -0.6893 } },
+      { id: 'd6', time: '00:26', label: '东窗侧', position: { x: -4.2776, y: 0.6598, z: -0.1973 } }
+    ]
+  },
+  {
+    id: 'c22-s2',
+    caseId: 'c22',
+    name: '产业园二楼展厅',
+    role: '关联现场',
+    address: '本市临港区海港大道1188号临港产业园',
+    locationDetail: '2楼展厅（PortalCam 实景扫描 · LCC 直载）',
+    gps: { lat: 30.920300, lng: 121.630800, altitude: 12 },
+    geoTags: ['展厅', '实景扫描', 'LCC'],
+    modelType: 'lcc-scan',
+    lccSrc: '/Room_tour_L2_PRO_P/meta.lcc2',
+    // 坐标取自 poses 轨迹范围（min[-6.58,-12.71,-0.01] max[8.38,0.40,1.78]）本地空间，
+    // 模型 root bbox 较大（min[-150.5,-137,-16.2] max[18.5,75.9,26.8]），轨迹位于模型内
+    deductionPath: [
+      { id: 'd1', time: '00:00', label: '展厅入口', position: { x: -5, y: -10, z: 0.8 } },
+      { id: 'd2', time: '00:10', label: '展品区', position: { x: 2, y: -6, z: 0.9 } },
+      { id: 'd3', time: '00:18', label: '立柱角落', position: { x: 6, y: -1, z: 0.9 } },
+      { id: 'd4', time: '00:25', label: '后门通道', position: { x: -3, y: -12, z: 0.8 } }
+    ]
   }
 ]
 
@@ -823,6 +885,8 @@ function makeEvidence(
     type: item.type,
     status: item.status ?? (i % 3 === 0 ? '送检中' : i % 3 === 1 ? '已出结果' : '已提取'),
     position: item.position,
+    hasPosition: item.hasPosition,
+    viewPose: item.viewPose,
     extractor: item.extractor ?? '痕检组',
     extractTime: item.extractTime ?? '2026-03-12 09:20',
     area: item.area,
@@ -1049,6 +1113,99 @@ export const evidences: Evidence[] = [
       area: '窗台',
       extractTime: '2026-08-04 11:00'
     }
+  ]),
+  ...makeEvidence('c22', 'c22-s1', [
+    {
+      id: 'c22-e1',
+      name: '财务室撬锁痕',
+      type: '工具痕',
+      position: { x: -1.5367, y: 2.3467, z: -0.6893 },
+      area: '财务室门',
+      extractTime: '2026-08-04 09:10',
+      hasPosition: true,
+      viewPose: {
+        position: { x: -0.6022, y: 1.4569, z: -0.0502 },
+        heading: 5.55547454993761,
+        pitch: -0.47652511143035214,
+        roll: 6.283185294830355
+      }
+    },
+    {
+      id: 'c22-e2',
+      name: '工位烟头',
+      type: '生物检材',
+      position: { x: -3.1262, y: -0.3439, z: -0.1626 },
+      area: '工位区桌面',
+      extractTime: '2026-08-04 09:22',
+      hasPosition: true,
+      viewPose: {
+        position: { x: -2.913, y: 0.4348, z: 0.4676 },
+        heading: 3.7601016771037163,
+        pitch: -0.7439472018533224,
+        roll: 0.010391375390749857
+      }
+    },
+    {
+      id: 'c22-e3',
+      name: '地面足迹',
+      type: '足迹',
+      position: { x: -3.098, y: 1.1794, z: -0.2739 },
+      area: '走廊至财务室',
+      extractTime: '2026-08-04 09:30',
+      hasPosition: true,
+      viewPose: {
+        position: { x: -2.1212, y: 1.1563, z: 0.6592 },
+        heading: 4.777783780266256,
+        pitch: -0.49852785704725067,
+        roll: 0
+      }
+    },
+    {
+      id: 'c22-e4',
+      name: '遗失笔记本底座',
+      type: '遗留物品',
+      position: { x: 0.7094, y: -2.433, z: 0.3453 },
+      area: '侧门入口',
+      extractTime: '2026-08-04 09:40',
+      hasPosition: true,
+      viewPose: {
+        position: { x: -0.0094, y: -0.0351, z: 0.009 },
+        heading: 3.1336819447964466,
+        pitch: 0.006154561991217111,
+        roll: 6.283185305981143
+      }
+    },
+    {
+      id: 'c22-e5',
+      name: '窗台灰迹',
+      type: '血迹',
+      position: { x: -4.2776, y: 0.6598, z: -0.1973 },
+      area: '办公区东窗',
+      extractTime: '2026-08-04 09:55',
+      hasPosition: true,
+      viewPose: {
+        position: { x: -4.2579, y: 0.6753, z: -0.1715 },
+        heading: 4.096248896742315,
+        pitch: -0.8274338113195521,
+        roll: 6.067157099051407
+      }
+    },
+    {
+      id: 'c22-e6',
+      name: '工位旁遗留物',
+      type: '遗留物品',
+      position: { x: 0.7829, y: 0.2033, z: -0.5279 },
+      area: '工位区',
+      extractTime: '2026-08-06 01:56',
+      extractor: '夏涛',
+      hasPosition: true,
+      viewPose: {
+        position: { x: 1.1797, y: 0.7099, z: 0.261 },
+        heading: 3.9410813356112278,
+        pitch: -0.8982652851104072,
+        roll: 6.263004975075042
+      }
+    }
   ])
 ]
 
@@ -1131,6 +1288,72 @@ export const presentationNodes: PresentationNode[] = [
   { id: 'p3', title: '证据分布', camera: 'evidence', script: '物证沿入口—客厅—卧室—逃离路线分布。' },
   { id: 'p4', title: '作案动线', camera: 'route', script: 'AI推演动线与痕迹指向高度吻合。' }
 ]
+
+/** E2026-0804（c22）示证脚本：镜头关联实景标注物证与视角 */
+export const presentationNodesC22: PresentationNode[] = [
+  {
+    id: 'c22-p1',
+    title: '现场概览',
+    camera: 'overview',
+    evidenceId: 'c22-e4',
+    script:
+      '本案为临港产业园3层办公区入室盗窃。PortalCam 实景扫描显示侧门为可疑进出路径，现场门禁未见明显破坏痕迹以外的异常。'
+  },
+  {
+    id: 'c22-p2',
+    title: '侧门入口',
+    camera: 'center',
+    evidenceId: 'c22-e4',
+    script: '侧门入口发现遗失笔记本底座，指向财物被带离前的短暂停留或拆卸动作。'
+  },
+  {
+    id: 'c22-p3',
+    title: '工位烟头',
+    camera: 'evidence',
+    evidenceId: 'c22-e2',
+    script: '工位区桌面提取烟头生物检材，可与人员活动时段交叉比对。'
+  },
+  {
+    id: 'c22-p4',
+    title: '工位旁遗留物',
+    camera: 'evidence',
+    evidenceId: 'c22-e6',
+    script: '工位旁发现遗留物品，与工位区翻动、取财行为相互印证。'
+  },
+  {
+    id: 'c22-p5',
+    title: '地面足迹',
+    camera: 'evidence',
+    evidenceId: 'c22-e3',
+    script: '走廊至财务室地面足迹连贯，反映作案人由工位区向财务室移动。'
+  },
+  {
+    id: 'c22-p6',
+    title: '财务室撬锁',
+    camera: 'evidence',
+    evidenceId: 'c22-e1',
+    script: '财务室门存在撬锁工具痕迹，为侵入重点目标区域的直接证据。'
+  },
+  {
+    id: 'c22-p7',
+    title: '窗台灰迹',
+    camera: 'evidence',
+    evidenceId: 'c22-e5',
+    script: '办公区东窗窗台灰迹异常，需排查是否存在观察、攀爬或二次进出可能。'
+  },
+  {
+    id: 'c22-p8',
+    title: '作案动线',
+    camera: 'route',
+    evidenceId: 'c22-e3',
+    script: '综合痕迹：侧门进入 → 工位区取财/停留 → 走廊移动 → 撬开财务室 → 东窗侧异常接触，动线与物证分布高度吻合。'
+  }
+]
+
+export function getPresentationNodes(caseId: string): PresentationNode[] {
+  if (caseId === 'c22') return presentationNodesC22.map((n) => ({ ...n }))
+  return presentationNodes.map((n) => ({ ...n }))
+}
 
 export const scanEpochLabels = ['初次扫描 09:10', '补扫 11:30', '复勘 16:00']
 
@@ -1253,6 +1476,155 @@ export const digitalMaterials: DigitalMaterial[] = [
     status: '已入库',
     previewHint: '轨迹表预览占位',
     chain: [{ step: '调证', operator: '技侦', time: '2026-03-11 10:00' }]
+  },
+  // —— E2026-0804（c22）临港产业园办公楼盗窃 · 非物证类数字材料 ——
+  {
+    id: 'm-c22-audio-1',
+    caseId: 'c22',
+    sceneId: 'c22-s1',
+    kind: '证言录音',
+    title: '值班保安刘某证言',
+    code: 'E2026-0804-AUDIO-01',
+    summary:
+      '称 8 月 4 日凌晨约 01:05 听见 3 层侧门方向有轻响，巡查时未见异常人员；财务室门当时看似完好。',
+    time: '2026-08-04 10:30',
+    source: '询问笔录配套录音',
+    position: { x: 0.7094, y: -2.433, z: 0.3453 },
+    area: '侧门入口外侧',
+    status: '已入库',
+    previewHint: '音频预览占位 · 时长 12:18',
+    chain: [
+      { step: '采集', operator: '夏涛', time: '2026-08-04 10:30' },
+      { step: '入库', operator: '材料室', time: '2026-08-04 11:10' }
+    ]
+  },
+  {
+    id: 'm-c22-audio-2',
+    caseId: 'c22',
+    sceneId: 'c22-s1',
+    kind: '证言录音',
+    title: '失主财务主管陈某证言',
+    code: 'E2026-0804-AUDIO-02',
+    summary:
+      '陈述笔记本与部分票据存放于财务室保险柜旁工位；案发前一晚 22:40 离开，侧门由其落锁。',
+    time: '2026-08-04 14:20',
+    source: '询问笔录配套录音',
+    area: '财务室相关',
+    status: '已入库',
+    previewHint: '音频预览占位 · 时长 18:05',
+    chain: [
+      { step: '采集', operator: '办案民警', time: '2026-08-04 14:20' },
+      { step: '入库', operator: '材料室', time: '2026-08-04 15:00' }
+    ]
+  },
+  {
+    id: 'm-c22-video-1',
+    caseId: 'c22',
+    sceneId: 'c22-s1',
+    kind: '监控视频',
+    title: '产业园东门岗亭监控',
+    code: 'E2026-0804-VIDEO-01',
+    summary:
+      '01:00–01:50 时段：戴口罩深色外套男子步行进入园区后朝 3 号楼方向，未在门禁刷卡记录中匹配到有效身份。',
+    time: '2026-08-04 09:00',
+    source: '物业监控调取',
+    position: { x: 0.7094, y: -2.433, z: 0.3453 },
+    area: '园区东门→3 号楼',
+    status: '已入库',
+    previewHint: '视频预览占位 · 50 分钟节选',
+    chain: [
+      { step: '调取', operator: '网安/技侦', time: '2026-08-04 09:00' },
+      { step: '固定', operator: '夏涛', time: '2026-08-04 09:40' }
+    ]
+  },
+  {
+    id: 'm-c22-video-2',
+    caseId: 'c22',
+    sceneId: 'c22-s1',
+    kind: '监控视频',
+    title: '3 层走廊半球摄像',
+    code: 'E2026-0804-VIDEO-02',
+    summary:
+      '01:18 前后走廊灯光晃动，画面被立柱遮挡；可见人影由工位区方向短暂出现后消失，与足迹走向时段吻合。',
+    time: '2026-08-04 11:20',
+    source: '楼宇监控调取',
+    position: { x: -3.098, y: 1.1794, z: -0.2739 },
+    area: '走廊至财务室',
+    status: '已入库',
+    previewHint: '视频预览占位 · 15 分钟',
+    chain: [
+      { step: '调取', operator: '办案民警', time: '2026-08-04 11:20' },
+      { step: '固定', operator: '材料室', time: '2026-08-04 11:50' }
+    ]
+  },
+  {
+    id: 'm-c22-file-1',
+    caseId: 'c22',
+    sceneId: 'c22-s1',
+    kind: '文件',
+    title: '现场勘查笔录（PortalCam）',
+    code: 'E2026-0804-FILE-01',
+    summary:
+      '含出警时间、参加人员、LCC 实景扫描说明、必查点勾选及侧门/财务室/东窗初步结论。',
+    time: '2026-08-04 16:30',
+    source: '法制文书',
+    area: '卷宗',
+    status: '已归档',
+    previewHint: 'PDF 预览占位 · 16 页',
+    chain: [
+      { step: '生成', operator: '勘查组', time: '2026-08-04 16:00' },
+      { step: '归档', operator: '法制', time: '2026-08-04 16:30' }
+    ]
+  },
+  {
+    id: 'm-c22-file-2',
+    caseId: 'c22',
+    kind: '文件',
+    title: '失窃财物清单',
+    code: 'E2026-0804-FILE-02',
+    summary: '列明 ThinkPad 笔记本 1 台、财务备份 U 盘 2 枚及部分现金票据；与现场底座遗留相互印证。',
+    time: '2026-08-04 15:10',
+    source: '受害单位盖章清单',
+    area: '卷宗',
+    status: '已入库',
+    previewHint: 'PDF/表格预览占位 · 3 页',
+    chain: [
+      { step: '接收', operator: '办案民警', time: '2026-08-04 15:10' },
+      { step: '入库', operator: '材料室', time: '2026-08-04 15:40' }
+    ]
+  },
+  {
+    id: 'm-c22-comm-1',
+    caseId: 'c22',
+    kind: '通讯',
+    title: '园区门禁刷卡记录',
+    code: 'E2026-0804-COMM-01',
+    summary:
+      '00:50–02:10 无有效员工刷卡进入 3 层；侧门为机械锁，门禁日志与监控时段存在空白窗口。',
+    time: '2026-08-04 13:00',
+    source: '物业门禁系统导出',
+    status: '研判中',
+    previewHint: '门禁日志预览占位',
+    chain: [
+      { step: '调取', operator: '技侦', time: '2026-08-04 13:00' },
+      { step: '分析', operator: '专案组', time: '2026-08-04 17:00' }
+    ]
+  },
+  {
+    id: 'm-c22-comm-2',
+    caseId: 'c22',
+    kind: '通讯',
+    title: '失主手机基站轨迹',
+    code: 'E2026-0804-COMM-02',
+    summary: '案发时段手机基站稳定落在住宅小区，与本人不在场陈述一致，排除本人作案初步嫌疑。',
+    time: '2026-08-05 09:30',
+    source: '通讯调证',
+    status: '已入库',
+    previewHint: '轨迹表预览占位',
+    chain: [
+      { step: '调证', operator: '技侦', time: '2026-08-05 09:30' },
+      { step: '入库', operator: '材料室', time: '2026-08-05 10:20' }
+    ]
   }
 ]
 
@@ -1279,11 +1651,269 @@ function evidenceAsMaterials(caseId: string): DigitalMaterial[] {
 
 export function getDigitalMaterialsByCase(caseId: string): DigitalMaterial[] {
   const extra = digitalMaterials.filter((m) => m.caseId === caseId)
-  return [...extra, ...evidenceAsMaterials(caseId)]
+  // 物证在前，证言/监控/文件/通讯等其他数字材料在后（侧栏「物证」下方展示）
+  return [...evidenceAsMaterials(caseId), ...extra]
+}
+
+/** 人机记录：采证/调查过程人员 · 设备 · 产出（按案件） */
+export const humanMachineRecords: HumanMachineRecord[] = [
+  // —— E2026-0804（c22） ——
+  {
+    id: 'hm-c22-1',
+    caseId: 'c22',
+    time: '2026-08-04 09:10–11:40',
+    phase: '现场实景扫描',
+    personnel: [
+      { name: '夏涛', role: '主办侦查员', org: '临港分局刑侦大队' },
+      { name: '李娜', role: '现场勘查员', org: '临港分局刑侦大队' }
+    ],
+    devices: [
+      { type: '实景扫描', name: 'PortalCam P1', code: 'DEV-PCAM-2024-017' },
+      { type: '移动终端', name: '执法记录平板', code: 'DEV-PAD-LG-083' }
+    ],
+    outputs: [
+      { name: '产业园3层办公区 LCC 实景包', code: 'E2026-0804-LCC-01', kind: 'LCC 实景' },
+      { name: '扫描作业日志', code: 'E2026-0804-LOG-01', kind: '日志文件' }
+    ],
+    note: 'PortalCam 环绕扫描，.lcc2 直载入库'
+  },
+  {
+    id: 'hm-c22-2',
+    caseId: 'c22',
+    time: '2026-08-04 09:10–12:00',
+    phase: '物证提取与固定',
+    personnel: [
+      { name: '夏涛', role: '主办侦查员', org: '临港分局刑侦大队' },
+      { name: '王强', role: '痕检技术员', org: '市局刑科所' },
+      { name: '赵敏', role: '法医助理', org: '市局法医中心' }
+    ],
+    devices: [
+      { type: '取证相机', name: 'Canon EOS R6', code: 'DEV-CAM-XS-112' },
+      { type: '足迹固定', name: '静电足迹提取仪', code: 'DEV-FOOT-09' },
+      { type: '生物检材', name: '便携物证冷藏箱', code: 'DEV-BIO-LG-03' }
+    ],
+    outputs: [
+      { name: '财务室撬锁痕照片组', code: 'E2026-0804-WZ-01', kind: '物证照片' },
+      { name: '工位烟头检材袋', code: 'E2026-0804-WZ-02', kind: '生物检材' },
+      { name: '地面足迹提取记录', code: 'E2026-0804-WZ-03', kind: '痕迹笔录' },
+      { name: '遗失笔记本底座照片', code: 'E2026-0804-WZ-04', kind: '物证照片' },
+      { name: '窗台灰迹采样记录', code: 'E2026-0804-WZ-05', kind: '检材记录' },
+      { name: '工位旁遗留物登记', code: 'E2026-0804-WZ-06', kind: '物证台账' }
+    ]
+  },
+  {
+    id: 'hm-c22-3',
+    caseId: 'c22',
+    time: '2026-08-04 10:30–15:00',
+    phase: '询问取证',
+    personnel: [
+      { name: '周磊', role: '询问民警', org: '临港分局刑侦大队' },
+      { name: '陈悦', role: '记录员', org: '临港分局刑侦大队' }
+    ],
+    devices: [
+      { type: '录音设备', name: '执法记录仪 DSJ-T8', code: 'DEV-REC-LG-221' },
+      { type: '笔录终端', name: '询问专用笔记本', code: 'DEV-NB-XW-014' }
+    ],
+    outputs: [
+      { name: '值班保安刘某证言录音', code: 'E2026-0804-AUDIO-01', kind: '证言录音' },
+      { name: '失主财务主管陈某证言录音', code: 'E2026-0804-AUDIO-02', kind: '证言录音' },
+      { name: '询问笔录扫描件', code: 'E2026-0804-FILE-XW-01', kind: '文书 PDF' }
+    ]
+  },
+  {
+    id: 'hm-c22-4',
+    caseId: 'c22',
+    time: '2026-08-04 09:00–13:00',
+    phase: '监控与门禁调取',
+    personnel: [
+      { name: '孙浩', role: '网安协查', org: '临港分局网安大队' },
+      { name: '夏涛', role: '主办侦查员', org: '临港分局刑侦大队' }
+    ],
+    devices: [
+      { type: '取证终端', name: '只读拷贝工作站', code: 'DEV-WRK-WA-007' },
+      { type: '存储介质', name: '加密取证硬盘', code: 'DEV-HDD-EV-556' }
+    ],
+    outputs: [
+      { name: '产业园东门岗亭监控节选', code: 'E2026-0804-VIDEO-01', kind: '监控视频' },
+      { name: '3层走廊半球摄像节选', code: 'E2026-0804-VIDEO-02', kind: '监控视频' },
+      { name: '园区门禁刷卡记录', code: 'E2026-0804-COMM-01', kind: '门禁日志' }
+    ]
+  },
+  {
+    id: 'hm-c22-5',
+    caseId: 'c22',
+    time: '2026-08-04 16:00–16:30',
+    phase: '文书归档',
+    personnel: [
+      { name: '李娜', role: '现场勘查员', org: '临港分局刑侦大队' },
+      { name: '法制审核员', role: '法制审核', org: '临港分局法制大队' }
+    ],
+    devices: [
+      { type: '办公终端', name: '法制文书工作站', code: 'DEV-PC-FZ-031' },
+      { type: '扫描仪', name: '高速双面扫描仪', code: 'DEV-SCN-FZ-08' }
+    ],
+    outputs: [
+      { name: '现场勘查笔录（PortalCam）', code: 'E2026-0804-FILE-01', kind: '勘查笔录' },
+      { name: '失窃财物清单', code: 'E2026-0804-FILE-02', kind: '财物清单' }
+    ]
+  },
+  // —— 默认演示（c1） ——
+  {
+    id: 'hm-c1-1',
+    caseId: 'c1',
+    time: '2026-03-12 09:30–14:00',
+    phase: '现场勘查',
+    personnel: [
+      { name: '张伟', role: '主办侦查员', org: '城南分局刑侦大队' },
+      { name: '刘洋', role: '勘查员', org: '城南分局刑侦大队' }
+    ],
+    devices: [
+      { type: '实景扫描', name: 'PortalCam Lite', code: 'DEV-PCAM-2023-008' },
+      { type: '取证相机', name: 'Sony A7IV', code: 'DEV-CAM-CN-044' }
+    ],
+    outputs: [
+      { name: '中心现场实景包', code: 'A2026-0312-LCC-01', kind: 'LCC 实景' },
+      { name: '北窗足迹照片组', code: 'A2026-0312-WZ-01', kind: '物证照片' }
+    ]
+  }
+]
+
+export function getHumanMachineRecords(caseId: string): HumanMachineRecord[] {
+  const list = humanMachineRecords.filter((r) => r.caseId === caseId)
+  if (list.length) return list
+  const c = getCaseById(caseId)
+  if (!c) return []
+  return [
+    {
+      id: `hm-gen-${caseId}-1`,
+      caseId,
+      time: `${c.filedAt} 09:00–12:00`,
+      phase: '现场勘查（通用 Mock）',
+      personnel: [{ name: c.officer, role: '主办侦查员', org: c.district }],
+      devices: [
+        { type: '移动终端', name: '执法记录平板', code: `DEV-PAD-${caseId.toUpperCase()}` },
+        { type: '取证相机', name: '现场取证相机', code: `DEV-CAM-${caseId.toUpperCase()}` }
+      ],
+      outputs: [
+        { name: '现场勘查笔录', code: `${c.code}-FILE-01`, kind: '勘查笔录' },
+        { name: '物证台账摘要', code: `${c.code}-WZ-LEDGER`, kind: '物证台账' }
+      ],
+      note: '本案暂无专项人机记录，已按主办信息生成演示条目'
+    }
+  ]
 }
 
 /** 作案过程时空回溯节点（按案件；缺省时由推演路径生成） */
 export const traceTimelines: TraceTimelineNode[] = [
+  // —— E2026-0804（c22）临港产业园办公楼盗窃：与实景标注物证对齐 ——
+  {
+    id: 'tt-c22-1',
+    caseId: 'c22',
+    sceneId: 'c22-s1',
+    time: '01:12',
+    label: '侧门进入',
+    position: { x: 0.7094, y: -2.433, z: 0.3453 },
+    confidence: '高',
+    traces: [
+      {
+        kind: '其他痕迹',
+        evidenceId: 'c22-e4',
+        title: '遗失笔记本底座',
+        detail: '侧门入口遗留底座，指向进入后短暂拆卸/停留'
+      }
+    ]
+  },
+  {
+    id: 'tt-c22-2',
+    caseId: 'c22',
+    sceneId: 'c22-s1',
+    time: '01:18',
+    label: '工位区翻动',
+    position: { x: -3.1262, y: -0.3439, z: -0.1626 },
+    confidence: '高',
+    traces: [
+      {
+        kind: '其他痕迹',
+        evidenceId: 'c22-e2',
+        title: '工位烟头',
+        detail: '工位桌面烟头生物检材，与人员活动时段可交叉比对'
+      },
+      {
+        kind: '其他痕迹',
+        evidenceId: 'c22-e6',
+        title: '工位旁遗留物',
+        detail: '工位旁遗留物与翻动、取财行为相互印证'
+      }
+    ]
+  },
+  {
+    id: 'tt-c22-3',
+    caseId: 'c22',
+    sceneId: 'c22-s1',
+    time: '01:22',
+    label: '工位旁停留',
+    position: { x: 0.7829, y: 0.2033, z: -0.5279 },
+    confidence: '中',
+    traces: [
+      {
+        kind: '其他痕迹',
+        evidenceId: 'c22-e6',
+        title: '工位旁遗留物',
+        detail: '遗留位置靠近通道，提示由工位区向走廊转移'
+      }
+    ]
+  },
+  {
+    id: 'tt-c22-4',
+    caseId: 'c22',
+    sceneId: 'c22-s1',
+    time: '01:28',
+    label: '走廊向财务室',
+    position: { x: -3.098, y: 1.1794, z: -0.2739 },
+    confidence: '高',
+    traces: [
+      {
+        kind: '脚印',
+        evidenceId: 'c22-e3',
+        title: '地面足迹',
+        detail: '走廊至财务室足迹连贯，反映作案人由工位区向财务室移动'
+      }
+    ]
+  },
+  {
+    id: 'tt-c22-5',
+    caseId: 'c22',
+    sceneId: 'c22-s1',
+    time: '01:35',
+    label: '撬开财务室',
+    position: { x: -1.5367, y: 2.3467, z: -0.6893 },
+    confidence: '高',
+    traces: [
+      {
+        kind: '其他痕迹',
+        evidenceId: 'c22-e1',
+        title: '财务室撬锁痕',
+        detail: '财务室门撬锁工具痕，侵入重点目标区域的直接证据'
+      }
+    ]
+  },
+  {
+    id: 'tt-c22-6',
+    caseId: 'c22',
+    sceneId: 'c22-s1',
+    time: '01:42',
+    label: '东窗侧接触',
+    position: { x: -4.2776, y: 0.6598, z: -0.1973 },
+    confidence: '中',
+    traces: [
+      {
+        kind: '血迹',
+        evidenceId: 'c22-e5',
+        title: '窗台灰迹',
+        detail: '东窗窗台灰迹异常，排查观察、攀爬或二次进出可能'
+      }
+    ]
+  },
   {
     id: 'tt-c1-1',
     caseId: 'c1',

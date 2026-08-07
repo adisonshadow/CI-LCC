@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Button,
+  Dropdown,
   Flex,
   Image,
   Input,
+  Modal,
   Segmented,
   Tag,
   Tooltip,
@@ -13,9 +15,14 @@ import {
 } from 'antd'
 import type { UploadFile } from 'antd'
 import {
+  CameraOutlined,
+  DownOutlined,
   EnvironmentOutlined,
+  FullscreenExitOutlined,
+  FullscreenOutlined,
   LeftOutlined,
   PlusOutlined,
+  QuestionCircleOutlined,
   RightOutlined,
   UnorderedListOutlined
 } from '@ant-design/icons'
@@ -66,6 +73,30 @@ export default function Scene3dPage(): React.JSX.Element {
     setPreviewImage(file.url ?? '')
     setPreviewOpen(true)
   }
+
+  // ---- 非 LCC 画布：全屏 / 帮助（LCC 底部栏已内置到 ThreeScene） ----
+  const isLcc = scene?.modelType === 'lcc-scan'
+  const canvasWrapRef = useRef<HTMLDivElement>(null)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+
+  const toggleFullscreen = (): void => {
+    const el = canvasWrapRef.current
+    if (!el) return
+    if (document.fullscreenElement) {
+      void document.exitFullscreen()
+    } else {
+      void el.requestFullscreen()
+    }
+  }
+
+  useEffect(() => {
+    const onFsChange = (): void => {
+      setIsFullscreen(!!document.fullscreenElement)
+    }
+    document.addEventListener('fullscreenchange', onFsChange)
+    return () => document.removeEventListener('fullscreenchange', onFsChange)
+  }, [])
 
   return (
     <div className={styles.page}>
@@ -160,13 +191,14 @@ export default function Scene3dPage(): React.JSX.Element {
         )}
 
         {/* 中间 3D 画布 */}
-        <div className={styles.canvasWrap}>
+        <div className={styles.canvasWrap} ref={canvasWrapRef}>
           <ThreeScene
             markers={markers}
             height="100%"
             walkPath={deductionPath}
             modelType={scene?.modelType}
-            modelSrc={scene?.modelSrc}
+            modelSrc={scene?.modelType === 'lcc-scan' ? scene?.lccSrc : scene?.modelSrc}
+            selectedMarkerId={selectedEvidenceId}
             onMarkerClick={(id) => {
               setFocusMarkerId(id)
               setHighlightIds([id])
@@ -175,27 +207,57 @@ export default function Scene3dPage(): React.JSX.Element {
             }}
           />
 
-          <div className={styles.bottomBar}>
-            <Segmented
-              size="small"
-              options={[
-                { label: '自由', value: 'orbit' },
-                { label: '俯视', value: 'top' },
-                { label: '第一人称', value: 'fps' },
-                { label: '正交', value: 'ortho' }
-              ]}
-              onChange={(v) => setCameraMode(v as 'orbit' | 'top' | 'fps' | 'ortho')}
-            />
-            <Button size="small" onClick={() => message.success('已截图（Mock）')}>
-              截图
-            </Button>
-            <Button size="small" onClick={() => setFlyTo({ x: -4, y: 1.6, z: 3 })}>
-              出入口
-            </Button>
-            <Button size="small" onClick={() => setFlyTo({ x: 2, y: 1.6, z: -1 })}>
-              中心现场
-            </Button>
-          </div>
+          {!isLcc && (
+            <div className={styles.bottomBar}>
+              <Segmented
+                size="small"
+                options={[
+                  { label: '自由', value: 'orbit' },
+                  { label: '俯视', value: 'top' },
+                  { label: '第一人称', value: 'fps' },
+                  { label: '正交', value: 'ortho' }
+                ]}
+                onChange={(v) => setCameraMode(v as 'orbit' | 'top' | 'fps' | 'ortho')}
+              />
+              <Dropdown
+                menu={{
+                  items: [
+                    {
+                      key: 'shot',
+                      icon: <CameraOutlined />,
+                      label: '截图'
+                    },
+                    {
+                      key: 'fullscreen',
+                      icon: isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />,
+                      label: isFullscreen ? '退出全屏' : '全屏'
+                    },
+                    {
+                      key: 'help',
+                      icon: <QuestionCircleOutlined />,
+                      label: '帮助'
+                    }
+                  ],
+                  onClick: ({ key }) => {
+                    if (key === 'shot') {
+                      message.success('已截图（Mock）')
+                    } else if (key === 'fullscreen') {
+                      toggleFullscreen()
+                    } else if (key === 'help') {
+                      setHelpOpen(true)
+                    }
+                  }
+                }}
+              >
+                <Button size="small">
+                  更多 <DownOutlined />
+                </Button>
+              </Dropdown>
+              <Button size="small" onClick={() => setFlyTo({ x: -4, y: 1.6, z: 3 })}>
+                出入口
+              </Button>
+            </div>
+          )}
         </div>
 
         {!rightOpen && (
@@ -291,6 +353,58 @@ export default function Scene3dPage(): React.JSX.Element {
           </div>
         </aside>
       </div>
+
+      {/* 三维现场画布使用帮助 */}
+      <Modal
+        title="三维现场画布使用帮助"
+        open={helpOpen}
+        centered
+        width={520}
+        onCancel={() => setHelpOpen(false)}
+        onOk={() => setHelpOpen(false)}
+        okText="知道了"
+        cancelButtonProps={{ style: { display: 'none' } }}
+        styles={{ body: { maxHeight: '60vh', overflow: 'auto', fontSize: 13, lineHeight: 1.9 } }}
+      >
+        <div>
+          <div style={{ fontWeight: 600, marginBottom: 4, color: '#e8edf7' }}>画布操作</div>
+          <ul style={{ margin: '0 0 12px', paddingLeft: 18 }}>
+            <li>
+              <b>旋转视角</b>：按住 <code>Shift</code> + 鼠标左键拖拽
+            </li>
+            <li>
+              <b>平移画面</b>：按住 <code>Ctrl</code> / <code>⌘</code> + 鼠标左键拖拽（或中键拖拽）
+            </li>
+            <li>
+              <b>缩放画面</b>：触控板双指捏合 / 鼠标滚轮 / 鼠标右键拖拽
+            </li>
+            <li>
+              <b>涂抹等工具</b>：不按修饰键时左键拖拽留给工具态（如选中标记后涂抹）；默认无视角操作
+            </li>
+          </ul>
+
+          <div style={{ fontWeight: 600, marginBottom: 4, color: '#e8edf7' }}>顶部工具栏</div>
+          <ul style={{ margin: '0 0 12px', paddingLeft: 18 }}>
+            <li>🧭 视角控制：偏转 / 缩放 / 北东南西方位 / 拾取坐标</li>
+            <li>📐 测量工具：距离 / 高度 / 角度 / 面积（点击表面采点，面积双击结束）</li>
+            <li>⚙️ 场景设置：点云模式 / 点云颜色 / 环境数据 / 球谐增强</li>
+          </ul>
+
+          <div style={{ fontWeight: 600, marginBottom: 4, color: '#e8edf7' }}>底部功能栏</div>
+          <ul style={{ margin: '0 0 12px', paddingLeft: 18 }}>
+            <li>▶ 扫描路径：模拟扫描人员按采集轨迹走查一遍</li>
+            <li>返回初始点：回到扫描人员起始位置与方向</li>
+            <li>第一人称：WASD 走动 + 鼠标视角（碰到墙壁不会穿过去）</li>
+            <li>自由探索：飞行模式（WASD 水平 · Space 上升 · Shift 下降）</li>
+            <li>更多：截图 / 全屏 / 帮助</li>
+          </ul>
+
+          <div style={{ fontWeight: 600, marginBottom: 4, color: '#e8edf7' }}>物证点位</div>
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            <li>点击左侧物证列表或画布上的红色点位，可联动定位并查看物证详情</li>
+          </ul>
+        </div>
+      </Modal>
     </div>
   )
 }

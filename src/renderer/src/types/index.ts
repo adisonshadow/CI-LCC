@@ -10,6 +10,17 @@ export interface Vec3 {
   z: number
 }
 
+/**
+ * 标注时记录的相机视角。
+ * position 为模型本地坐标（z-up）；heading/pitch/roll 为 Cesium 相机姿态（弧度）。
+ */
+export interface MarkerViewPose {
+  position: Vec3
+  heading: number
+  pitch: number
+  roll?: number
+}
+
 export interface GpsCoord {
   /** 纬度 */
   lat: number
@@ -23,8 +34,10 @@ export interface GpsCoord {
  * 现场底层 3D 模型类型：
  * - builtin-room：内置硬编码房间（默认）
  * - splat-scan：实景 3D 高斯泼溅扫描模型（需提供 modelSrc 指向 .splat 文件）
+ * - lcc-scan：LCC 官方 Web SDK 直接加载 .lcc2 实景扫描模型（Cesium 渲染、无需转换，
+ *   需提供 lccSrc 指向 .lcc2 清单文件，数据目录见 public/lcc2-result）
  */
-export type SceneModelType = 'builtin-room' | 'splat-scan'
+export type SceneModelType = 'builtin-room' | 'splat-scan' | 'lcc-scan'
 
 /** 单个案发现场（一案可有多个） */
 export interface CrimeScene {
@@ -46,6 +59,8 @@ export interface CrimeScene {
   modelType?: SceneModelType
   /** splat-scan 模式下 .splat 文件的运行时 URL（相对 public） */
   modelSrc?: string
+  /** lcc-scan 模式下 .lcc2 清单文件的运行时 URL（相对 public，如 /lcc2-result/夏涛P1.lcc2） */
+  lccSrc?: string
 }
 
 export interface MultiSourceItem {
@@ -72,6 +87,17 @@ export interface Evidence {
   type: EvidenceType
   status: EvidenceStatus
   position: Vec3
+  /**
+   * 是否已在场景中落点。
+   * - `false`：位置已清除，列表保留，场景不渲染，可再次点击落点
+   * - `undefined` / `true`：正常显示
+   */
+  hasPosition?: boolean
+  /**
+   * 标注瞬间的相机视角；查看物证时优先还原，避免自动环绕飞到墙内/模型外。
+   * 无此字段时回退为按 position 环绕观察。
+   */
+  viewPose?: MarkerViewPose
   extractor: string
   extractTime: string
   area: string
@@ -152,6 +178,8 @@ export interface PresentationNode {
   title: string
   camera: 'overview' | 'center' | 'evidence' | 'route'
   script: string
+  /** 关联物证：示证时选中并还原其标注视角（LCC） */
+  evidenceId?: string
 }
 
 /** 多源数字材料类型 */
@@ -215,4 +243,41 @@ export interface ForgeryCaseSummary {
   summary: string
   materialIds: string[]
   findings: ForgeryFinding[]
+}
+
+/** 人机记录：采证/调查过程中的人员、设备与产出 */
+export interface HumanMachineDevice {
+  /** 设备类型，如 实景扫描 / 取证终端 / 录音设备 */
+  type: string
+  name: string
+  /** 设备编号 */
+  code: string
+}
+
+export interface HumanMachineOutput {
+  /** 产出内容名称 */
+  name: string
+  /** 文件/材料编号 */
+  code: string
+  /** 产出类型 */
+  kind: string
+}
+
+export interface HumanMachineParticipant {
+  name: string
+  role: string
+  org?: string
+}
+
+export interface HumanMachineRecord {
+  id: string
+  caseId: string
+  /** 作业时段 */
+  time: string
+  /** 作业环节 */
+  phase: string
+  personnel: HumanMachineParticipant[]
+  devices: HumanMachineDevice[]
+  outputs: HumanMachineOutput[]
+  note?: string
 }
